@@ -13,7 +13,7 @@ sky_material = SubResource("ProceduralSkyMaterial_ig7tw")
 
 [sub_resource type="Environment" id="Environment_h2yge"]
 background_mode = 1
-background_color = Color(0.036556315, 0.03655632, 0.03655632, 1)
+background_color = Color(0.18458769, 0.17232305, 0.18177, 1)
 sky = SubResource("Sky_0xm2m")
 glow_enabled = true
 
@@ -164,7 +164,7 @@ theme_override_font_sizes/font_size = 20
 allow_search = false
 scroll_hint_mode = 1
 tile_scroll_hint = true
-item_count = 18
+item_count = 42
 item_0/text = "Spacer"
 item_1/text = "Spacer W/ Hole"
 item_2/text = "2,5mm"
@@ -183,6 +183,30 @@ item_14/text = "7,5mm"
 item_15/text = "7,5mm W/ Hole"
 item_16/text = "8mm"
 item_17/text = "8mm W/ Hole"
+item_18/text = "8,5mm"
+item_19/text = "9mm"
+item_20/text = "9,5mm"
+item_21/text = "10mm"
+item_22/text = "10,5mm"
+item_23/text = "11mm"
+item_24/text = "11,5mm"
+item_25/text = "12mm"
+item_26/text = "12,5mm"
+item_27/text = "13mm"
+item_28/text = "13,5mm"
+item_29/text = "14mm"
+item_30/text = "14,5mm"
+item_31/text = "15mm"
+item_32/text = "15,5mm"
+item_33/text = "16mm"
+item_34/text = "16,5mm"
+item_35/text = "17mm"
+item_36/text = "17,5mm"
+item_37/text = "18mm"
+item_38/text = "18,5mm"
+item_39/text = "19mm"
+item_40/text = "19,5mm"
+item_41/text = "20mm"
 
 [node name="Label__Current_Build" type="Label" parent="GUI" unique_id=1436502276]
 layout_mode = 1
@@ -245,8 +269,8 @@ offset_bottom = 75.0
 theme = SubResource("Theme_bax8v")
 step = 0.1
 value = 0.8
-suffix = "mm"
 custom_arrow_step = 0.1
+suffix = "mm"
 
 [connection signal="pressed" from="GUI/Button_Save" to="." method="_on_button_save_pressed"]
 [connection signal="pressed" from="GUI/Button_Add" to="." method="_on_add_button_pressed"]
