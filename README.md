@@ -1,7 +1,7 @@
 # Custom Cable Clip Generator
 
 This tool allows to easily generate custom fitted 3d printable cable clip .stl files to screw / tape on walls.
-Its developed in Godot 4.7. 
+Its developed in Godot 4.7/4.8 on 1.1. 
 
 ## Installation:
 Go to [releases](https://github.com/FatBrotherGames/CableClipGenerator/releases) and download the latest `cable_clip_gen_X_X-win64.zip` or `cable_clip_gen_X_X-linux64.zip`, depending on your os.
@@ -33,7 +33,7 @@ Available Parts List: This displays the available parts to generate. Double clic
 
 ![Cable Clip Generator GUI Image](readme_images/cable_clip_generator_gui.png)
 ## Planned Future Features:
-1. Add more selectable clip parts up to 20mm in 0.5mm steps with screwhole option.
+1. ~~Add more selectable clip parts up to 20mm in 0.5mm steps with screwhole option.~~ Added in 1.1
 2. Add individual sized spacer.
 3. Allow adding clips inside the list and not just on the end. 
 
