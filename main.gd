@@ -24,6 +24,8 @@ var preloaded_stl_data: Array[ClipDataDict]
 var used_path : String = ""
 # The arraymesh of the merged part to get converted to a .stl file for export
 var export_mesh: ArrayMesh
+# Maps ItemList_Available_Parts row index -> Gc.PARTS id (-1 = placeholder)
+var available_item_parts: Array[int] = []
 
 #region EditorDebugButtons
 var baked_mesh: ArrayMesh
@@ -87,6 +89,10 @@ func _ready() -> void:
 	preload_all_meshes()
 	populate_item_list()
 	spin_box.value = space_between
+	
+	if item_list_selectable_parts != null and not item_list_selectable_parts.resized.is_connected(_update_available_columns_width):
+		item_list_selectable_parts.resized.connect(_update_available_columns_width)
+	_update_available_columns_width()
 
 func preload_all_meshes() -> void: 
 	for part in Gc.get_parts_list():
@@ -98,10 +104,55 @@ func preload_all_meshes() -> void:
 		preloaded_stl_data.append(clip_data)
 		print("Preloaded: " + path)
 
+func _is_cut_part(part: Gc.PARTS) -> bool:
+	return Gc.get_part_name(part).contains("W/ Hole")
+
+func _base_part_label(part: Gc.PARTS) -> String:
+	return Gc.get_part_name(part).replace(" W/ Hole", "")
+
 func populate_item_list() -> void: 
 	item_list_selectable_parts.clear()
-	for part in Gc.get_parts_list():
-		item_list_selectable_parts.add_item(Gc.get_part_name(part))
+	available_item_parts = []
+	item_list_selectable_parts.max_columns = 2
+	item_list_selectable_parts.same_column_width = false
+
+	var parts: Array[Gc.PARTS] = Gc.get_parts_list()
+	var i: int = 0
+	
+	# This while checks the parts and it assumes the cuthole parts to come after its normal part in the Array parts. 
+	while i < parts.size():
+		var part: Gc.PARTS = parts[i]
+		
+		# Lone cut entry (shouldn't happen) – show it on its own row.
+		if _is_cut_part(part):
+			item_list_selectable_parts.add_item(_base_part_label(part))
+			available_item_parts.append(int(part))
+			item_list_selectable_parts.add_item("-")
+			item_list_selectable_parts.set_item_disabled(item_list_selectable_parts.item_count - 1, true)
+			available_item_parts.append(-1)
+			i += 1
+			continue
+
+		# Regular part in left column
+		item_list_selectable_parts.add_item(_base_part_label(part))
+		available_item_parts.append(int(part))
+
+		# Right column: matching precut if the next entry is its pair
+		var has_cut: bool = false
+		if i + 1 < parts.size():
+			var next_part: Gc.PARTS = parts[i + 1]
+			if _is_cut_part(next_part) and _base_part_label(next_part) == _base_part_label(part):
+				item_list_selectable_parts.add_item("Hole")
+				available_item_parts.append(int(next_part))
+				has_cut = true
+				i += 2
+		if not has_cut:
+			item_list_selectable_parts.add_item("-")
+			item_list_selectable_parts.set_item_disabled(item_list_selectable_parts.item_count - 1, true)
+			available_item_parts.append(-1)
+			i += 1
+
+	_update_available_columns_width()
 
 func add_clip_part(part_id: Gc.PARTS=Gc.PARTS.SPACER)-> void:
 	var clip_data: ClipDataDict = ClipDataDict.new()
@@ -365,8 +416,25 @@ func file_path_selected(path:String="")->void:
 	used_path = path.get_base_dir()
 	STLIO.Exporter.SaveToPath(export_mesh, path)
 
+func _update_available_columns_width() -> void:
+	if item_list_selectable_parts == null:
+		return
+	var list_width: int = int(item_list_selectable_parts.size.x)
+	# Leave a small margin for scrollbar/padding so two columns fit cleanly.
+	var col_width: int = int((list_width - 16) / 2.0)
+	if col_width > 0:
+		item_list_selectable_parts.fixed_column_width = col_width
+
+func _get_part_for_item(index: int) -> int:
+	if index < 0 or index >= available_item_parts.size():
+		return -1
+	return available_item_parts[index]
+
+
 func _on_item_list_item_activated(index: int) -> void:
-	add_clip_part(index)
+	var part_id: int = _get_part_for_item(index)
+	if part_id >= 0:
+		add_clip_part(part_id)
 
 func _on_item_list_current_build_item_activated(index: int) -> void:
 	remove_clip_part(index)
@@ -380,7 +448,9 @@ func _on_spin_box_value_changed(value: float) -> void:
 
 func _on_add_button_pressed() -> void:
 	if item_list_selectable_parts.is_anything_selected():
-		add_clip_part(item_list_selectable_parts.get_selected_items()[0])
+		var part_id: int = _get_part_for_item(item_list_selectable_parts.get_selected_items()[0])
+		if part_id >= 0:
+			add_clip_part(part_id)
 
 func _on_button_save_pressed() -> void:
 	start_save_process()
