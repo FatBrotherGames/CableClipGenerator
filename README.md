@@ -29,9 +29,9 @@ Margin: This number is used to set the space/margin between the parts.
 
 Selected Parts List: This displays the current build. Double clicking a part will delete it.
 
-Available Parts List: This displays the available parts to generate. Double clicking a part will add it to the current build.
+Available Parts List: This displays the available parts to generate. It also shows precut-hole option if available. Double clicking a part will add it to the current build.
 
-![Cable Clip Generator GUI Image](readme_images/cable_clip_generator_gui.png)
+![Cable Clip Generator GUI Image](readme_images/cable_clip_generator_gui1_1.png)
 ## Planned Future Features:
 1. Add more selectable clip parts up to 20mm in 0.5mm steps with screwhole option.
 2. Add individual sized spacer.
